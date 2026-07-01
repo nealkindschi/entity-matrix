@@ -68,6 +68,43 @@ Ties within a tier are broken by average salience across the pages that contain 
 
 Every tier is derived strictly from entities actually found on at least one fetched page — there is no "0-occurrence" tier, since that would require sourcing candidate entities from outside the fetched evidence. (Entities unique to Your Page that no competitor covers are instead called out in the Gap Analysis section, not as a separate matrix tier.)
 
+## Example
+
+Worked example for keyword `"project management software"`, URL mode with Your Page included (columns abbreviated to 5 competitor positions here for readability — the real output has all 10):
+
+### Entity × Page Matrix
+
+| Entity | Type | Pos 1 | Pos 2 | Pos 3 | Pos 4 | Pos 5 | ... | Your Page | Pages (of 10) |
+|---|---|---|---|---|---|---|---|---|---|
+| Gantt chart | Concept | Primary | High | Primary | High | Medium | ... | High | 9 |
+| Kanban board | Concept | High | Primary | High | — | High | ... | — | 8 |
+| Asana | Competitor | High | Medium | — | High | — | ... | — | 6 |
+| Trello | Competitor | Medium | High | Medium | — | Medium | ... | Medium | 6 |
+| Resource allocation | Concept | Medium | — | High | Medium | — | ... | — | 5 |
+| Gantt.com | Organization | — | — | — | Medium | — | ... | — | 2 |
+| Critical path method | Concept | — | Medium | — | — | — | ... | High | 2 |
+| Scrum | Concept | — | — | Low | — | Medium | ... | — | 3 |
+
+### Prioritized Entity List
+
+**Must-Have (≥7/10 pages)**
+1. **Gantt chart** — 9/10 pages, avg salience High. Your Page: covered (High).
+2. **Kanban board** — 8/10 pages, avg salience High. Your Page: **missing** — top gap to close.
+
+**Recommended (4–6/10 pages)**
+3. **Asana** — 6/10 pages, avg salience Medium. Your Page: missing.
+4. **Trello** — 6/10 pages, avg salience Medium. Your Page: covered (Medium).
+5. **Resource allocation** — 5/10 pages, avg salience Medium. Your Page: missing.
+
+**Opportunity (1–3/10 pages)**
+6. **Scrum** — 3/10 pages, avg salience Low. Low competitive pressure, worth a light mention.
+7. **Critical path method** — 2/10 pages, avg salience Medium. Your Page: covered (High) — an existing differentiation angle, not a gap.
+
+### Gap Analysis (URL mode excerpt)
+
+- **Missing, high priority:** Kanban board (Must-Have, 8/10 competitors), Asana (Recommended, 6/10), Resource allocation (Recommended, 5/10)
+- **Already covered:** Gantt chart, Trello, Critical path method
+
 ## Output format
 
 1. **Header** — keyword/URL analyzed, mode, number of pages successfully analyzed
