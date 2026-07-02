@@ -60,7 +60,7 @@ Rows = the union of all normalized entities found across every successfully-fetc
 
 ## Step 7: Classify priority tiers
 
-Load `references/priority-tier-rubric.md` now. For each entity row, compute the percentage of *competitor* pages (up to 10, plus Your Page in URL mode which is never counted toward frequency) that contain it, and assign it to Must-Have (>=70%), Recommended (40-69%), or Opportunity (10-39%). Break ties within a tier using average salience per the rubric's scoring table.
+Load `references/priority-tier-rubric.md` now. For each entity row, compute the percentage of *competitor* pages (up to 10, plus Your Page in URL mode which is never counted toward frequency) that contain it, and assign it to Must-Have (≥70%), Recommended (40-69%), or Opportunity (10-39%). Break ties within a tier using average salience per the rubric's scoring table.
 
 ## Step 8: Gap analysis (URL-input mode only)
 
@@ -76,7 +76,7 @@ Load `references/entity-stacking-and-authority.md` now. Use it to explain *why* 
 
 ## Step 10: Entity relationship diagram (optional)
 
-If there are 5 or more entities with genuine relationships worth showing (e.g., competitor entities that compete with each other, technologies that integrate with the topic's core product), render a diagram: call `visualize:read_me` with the `diagram` module, then `visualize:show_widget`, with the topic's Primary Entity (or Your Page's primary entity, in URL mode) at the center. If the entity set is sparse or relationships are weak, skip the diagram — a table is sufficient and forcing a diagram onto a sparse page adds noise, not signal.
+If there are 5 or more entities with genuine relationships worth showing (e.g., competitor entities that compete with each other, technologies that integrate with the topic's core product), render a diagram: call `visualize:read_me` with the `diagram` module, then `visualize:show_widget`, with the topic's Primary Entity (or Your Page's primary entity, in URL mode) at the center. If the entity set is sparse or relationships are weak, skip the diagram — a table is sufficient and forcing a diagram onto a sparse page adds noise, not signal. The Primary Entity placed at the center should be chosen using the same "concentrated authority" reasoning from `references/entity-stacking-and-authority.md` (already loaded in Step 9) — the diagram should visually reinforce which entities the report says to concentrate on, not just list everything found.
 
 ## Output Format
 
@@ -95,7 +95,7 @@ If there are 5 or more entities with genuine relationships worth showing (e.g., 
 | ... | ... | Primary/High/Medium/Low or blank | ... | ... | ... | ... | count |
 
 ## Prioritized Entity List
-### Must-Have (>=70% of pages)
+### Must-Have (≥70% of pages)
 1. **[Entity]** — [count]/[N] pages, avg salience [level]. Your Page: [covered ([level]) / missing]. (URL mode only)
 ...
 ### Recommended (40-69%)
@@ -138,4 +138,4 @@ Load from `references/` only when the step calls for them — don't preload all 
 - **`entity-type-taxonomy.md`** — entity classification system, used in Step 4 when extracting/classifying entities
 - **`entity-normalization-guide.md`** — rules for collapsing alias/brand variants, used in Step 5 before building the matrix
 - **`priority-tier-rubric.md`** — frequency thresholds and salience tie-breaking, used in Step 7 when classifying tiers
-- **`entity-stacking-and-authority.md`** — why frequency-based ranking is meaningful, used in Step 9 when writing the summary and recommendations
+- **`entity-stacking-and-authority.md`** — why frequency-based ranking is meaningful, used in Step 9 when writing the summary and recommendations, and referenced again in Step 10 when choosing the diagram's central entity
