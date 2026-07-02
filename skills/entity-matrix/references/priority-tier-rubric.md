@@ -65,4 +65,4 @@ Entity A ranks above Entity B in the Must-Have list, despite identical page-freq
 
 ## Applying this to the final list
 
-Order the "Prioritized Entity List" section of the output as: all Must-Have entities (by descending avg. salience), then all Recommended entities (by descending avg. salience), then all Opportunity entities (by descending avg. salience). Every entity in the report must show its weighted page-count breakdown and tier — never present a ranked entity without that evidence.
+Order the "Prioritized Entity List" section of the output as: all Must-Have entities (by descending avg. salience), then all Recommended entities (by descending avg. salience), then all Opportunity entities (by descending avg. salience). Per SKILL.md's Style guidance, each tier is a table row, not a prose sentence — but every row must still show its weighted page-count breakdown and tier; never present a ranked entity without that evidence just because the format is more compact.

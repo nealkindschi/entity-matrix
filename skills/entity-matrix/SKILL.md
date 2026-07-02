@@ -14,7 +14,16 @@ This is a competitive, multi-page extension of single-page entity auditing: inst
 - **A keyword**, e.g. `run entity-matrix on "project management software"` — OR
 - **A URL**, e.g. `run entity-matrix on https://example.com/your-page`
 
-No other input is required. This skill requires a connected **Semrush MCP** for SERP data — it does not fall back to generic web search if Semrush is unavailable (see Step 2).
+No other input is required. This skill prefers a connected **Semrush MCP** for SERP data, and falls back to a live `web_search` for the competitor URL list if Semrush is unavailable or returns no organic results for the term (see Step 2).
+
+## Style
+
+The output is a working document, not an essay — optimize for scanning, not reading start to finish.
+
+- **Tables and lists over prose.** Anywhere data has more than 2 attributes per item (an entity's tier, count, salience, coverage status), use a table. Never write "Entity X appears on Y pages with Z salience" as a sentence when it fits a table row.
+- **No fluff.** Cut throat-clearing ("It's worth noting that...", "As we can see..."), restated context, and generic SEO-advice filler. Every line should be a specific claim tied to specific evidence from this run.
+- **One line per item.** Recommendations, gaps, and entity list entries are each a single line — entity, evidence, verdict. Not a paragraph.
+- **Executive Summary is bullets, not paragraphs.** See Output Format.
 
 ## Step 1: Resolve the keyword
 
@@ -31,9 +40,9 @@ Call the Semrush MCP's `keyword_research` toolkit, `phrase_organic` report:
 
 This returns the top 10 organically-ranking URLs and their positions — up to 10 competitor pages, plus Your Page in URL mode.
 
-If the Semrush MCP is not connected or the call errors, **stop and tell the user directly** that this skill requires Semrush for SERP data; do not substitute a different search method.
+**Fallback:** If the Semrush MCP is not connected, the call errors, or it returns zero/near-zero organic results for the term (a real outcome for low-volume or emerging-topic keywords, not just a connection failure), fall back to a live `web_search` for the resolved keyword and take the top 10 organic result URLs from that as the competitor page list instead. Note in the report header that the competitor URL list came from live web search rather than Semrush, and why (e.g. "Semrush returned 0 organic results for this term"). This fallback covers Step 2 only — it does not replace Step 3's separate SERP Page extraction, which still needs its own `web_search` call and is logged independently even when this fallback is in use (reuse the same search results for both if it's efficient to do so, but keep the two purposes — competitor URL list vs. SERP Page entity log — conceptually distinct in the output).
 
-If Semrush returns fewer than 10 organic results, proceed with what's available and state the actual count in the report header and in all tier-threshold calculations (see `references/priority-tier-rubric.md`).
+If either Semrush or the web_search fallback returns fewer than 10 organic results, proceed with what's available and state the actual count in the report header and in all tier-threshold calculations (see `references/priority-tier-rubric.md`).
 
 ## Step 3: Log entities from the SERP page itself
 
@@ -72,15 +81,15 @@ Load `references/priority-tier-rubric.md` now. For each entity row, compute its 
 
 ## Step 9: Gap analysis (URL-input mode only)
 
-Cross-reference the matrix's "Your Page" column against the tier assignments:
+Cross-reference the matrix's "Your Page" column against the tier assignments and build the Gap Analysis table (see Output Format). Each entity's status is one of:
 
-- **Missing, high priority** — Must-Have or Recommended entities absent from Your Page's column. These are the report's top action items.
-- **Already covered** — entities present in Your Page's column, regardless of tier.
-- **Unique to Your Page** — entities present in Your Page's column but on zero competitor pages and not on the SERP Page. Call these out as an existing differentiation asset, not a gap.
+- **Missing (high priority)** — Must-Have or Recommended entity absent from Your Page's column. These are the report's top action items.
+- **Covered** — entity present in Your Page's column, regardless of tier.
+- **Unique to Your Page** — entity present in Your Page's column but on zero competitor pages and not on the SERP Page. An existing differentiation asset, not a gap.
 
 ## Step 10: Write the Executive Summary and Recommendations
 
-Load `references/entity-stacking-and-authority.md` now. Use it to explain *why* the frequency counts matter (recognition, concentrated authority, corroboration) rather than just restating tier labels. Call out any entity whose Must-Have or Recommended status is driven by SERP Page presence specifically — that's Google's own recognition signal, not just a competitor's editorial choice, and is worth naming explicitly. Every recommendation must cite a specific entity, its page-count evidence (including whether it came from the SERP Page), and (in URL mode) whether Your Page currently covers it.
+Load `references/entity-stacking-and-authority.md` now. Use it to ground *why* the frequency counts matter (recognition, concentrated authority, corroboration) — but keep the output itself terse; the reference is for your reasoning, not something to reproduce in prose. Call out any entity whose Must-Have or Recommended status is driven by SERP Page presence specifically — that's Google's own recognition signal, not just a competitor's editorial choice. Every recommendation must cite a specific entity, its page-count evidence (including whether it came from the SERP Page), and (in URL mode) whether Your Page currently covers it — in one line each, per the Output Format below. See "Style" above: no scene-setting, no restating the tier definitions, no paragraph-length justifications.
 
 ## Step 11: Entity relationship diagram (optional)
 
@@ -91,12 +100,14 @@ If there are 5 or more entities with genuine relationships worth showing (e.g., 
 ```markdown
 # Entity Matrix: [Keyword]
 **Mode:** Keyword-only / Your Page vs. competitors
-**Competitor pages analyzed:** [N] of 10 (note any unreachable URLs excluded)
-**SERP Page:** included, weighted 2x in tiering / unavailable (note why, e.g. web_search failed)
+**Competitor pages analyzed:** [N] of 10 (source: Semrush / web_search fallback — note why if fallback) — [unreachable URLs, if any]
+**SERP Page:** included, weighted 2x / unavailable (why)
 **Your Page:** [URL] (if URL-input mode)
 
 ## Executive Summary
-2-4 sentences: the competitive entity landscape for this keyword, the biggest gap (if URL mode), the biggest opportunity.
+- **Landscape:** one line on entity coverage across the SERP
+- **Biggest gap:** one line (URL mode only)
+- **Biggest opportunity:** one line
 
 ## Entity x Page Matrix
 | Entity | Type | SERP Page | Pos 1 | Pos 2 | ... | Pos 10 | Your Page | Pages (of N', weighted) |
@@ -104,37 +115,43 @@ If there are 5 or more entities with genuine relationships worth showing (e.g., 
 | ... | ... | Primary/High/Medium/Low or blank | Primary/High/Medium/Low or blank | ... | ... | ... | ... | count |
 
 ## Prioritized Entity List
-### Must-Have (≥70% of pages)
-1. **[Entity]** — [weighted count]/[N'] pages ([N raw] competitor pages [+ SERP Page if present]), avg salience [level]. Your Page: [covered ([level]) / missing]. (URL mode only)
-...
+### Must-Have (≥70%)
+| Entity | Weighted | Avg Salience | Your Page |
+|---|---|---|---|
+| [Entity] | [count]/[N'] ([N raw]+SERP if present) | [level] | covered ([level]) / missing (URL mode only) |
+
 ### Recommended (40-69%)
-...
+| Entity | Weighted | Avg Salience | Your Page |
+|---|---|---|---|
+
 ### Opportunity (10-39%)
-...
+| Entity | Weighted | Avg Salience | Your Page |
+|---|---|---|---|
 
 ## Gap Analysis (URL mode only)
-- **Missing, high priority:** ...
-- **Already covered:** ...
-- **Unique to Your Page:** ...
+| Entity | Tier | Status |
+|---|---|---|
+| [Entity] | Must-Have/Recommended/Opportunity | Missing (high priority) / Covered / Unique to Your Page |
 
 ## Entity Relationship Diagram (if warranted)
 [Diagram, or omit this section entirely if skipped per Step 11]
 
-## Recommendations (prioritized)
-1. Highest-leverage fix first, citing the specific entity and its evidence
+## Recommendations
+1. [Entity] — [tier, weighted evidence] → [one-line action]
 2. ...
 ```
 
 ## Quality Gate
 
-- Did you actually call Semrush for SERP data, not guess or use generic web search, for the competitor URL list (Step 2)?
+- Did you get the competitor URL list (Step 2) from Semrush or, only if Semrush was unavailable/empty, the disclosed `web_search` fallback — not a silent guess?
 - Did you separately call `web_search` to log the SERP Page itself (Step 3), rather than skipping it or conflating it with the competitor pages?
 - Was the SERP Page's 2x weighting actually applied in the tier math (Step 8), per `references/priority-tier-rubric.md` — not just noted in the matrix as a column with no effect on tiers?
 - Did every fetch failure get excluded and disclosed, rather than silently skipped or silently causing the whole run to fail?
 - Is every entity's type consistent across every page it appears on, including the SERP Page (per the taxonomy's cross-page consistency rule)?
 - Did normalization actually run before tier classification — would two obvious aliases (e.g. "Trello" and "trello.com") ever end up as separate rows?
-- Does every entity in the Prioritized Entity List show its weighted page-count breakdown (e.g. "5/12 (3 competitor pages + SERP Page)"), not just a bare number? Never present a ranked entity without it.
-- In URL mode, does every Must-Have/Recommended gap actually get named in the Gap Analysis section?
+- Does every entity in the Prioritized Entity List table show its weighted page-count breakdown (e.g. "5/12 (3 competitor pages + SERP Page)"), not just a bare number? Never present a ranked entity without it.
+- In URL mode, does every Must-Have/Recommended gap actually get named in the Gap Analysis table?
+- Is every section tables/lists per the Style guidance above, with no paragraph-length entries?
 
 ## What to Ignore
 

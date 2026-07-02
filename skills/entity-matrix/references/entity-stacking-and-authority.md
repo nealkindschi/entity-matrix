@@ -14,4 +14,4 @@ Three ideas, drawn from current entity-SEO / AEO practice, explain why the matri
 
 ## How to use this when writing Recommendations
 
-Don't just restate the tier ("Kanban board is Must-Have"). Tie the recommendation to *why*: "8 of 10 top-ranking pages treat Kanban board as a named, described feature — its absence from Your Page is a recognition gap relative to what the topic's semantic graph already expects." That's a specific, evidence-based claim a reader can act on, in the spirit of "concentrated authority" — spend effort closing Must-Have gaps before chasing Opportunity entities.
+Don't just restate the tier ("Kanban board is Must-Have"). The reasoning above (recognition, concentrated authority, corroboration) is what makes a recommendation specific and evidence-based rather than generic advice — but the *output* recommendation itself stays one line, per the Style guidance in SKILL.md: entity, weighted evidence, action. E.g. `Kanban board — Must-Have, 8/10+SERP, missing from Your Page → add a named, described Kanban board section.` Spend effort closing Must-Have gaps before chasing Opportunity entities.
