@@ -1,0 +1,141 @@
+---
+name: entity-matrix
+description: Use when the user gives a keyword or a URL and wants to know which named entities the top-ranking competitor pages for that topic share, how important each entity is to include, and (if a URL is given) which of those entities their own page is missing. Builds an entity x page coverage matrix from the top 10 organic SERP results and ranks entities into Must-Have / Recommended / Opportunity tiers by cross-page frequency.
+---
+
+# Entity Matrix
+
+Takes a keyword or a URL, pulls the top 10 organically-ranking pages for that keyword, extracts the named entities from every page, and builds a matrix showing which pages contain which entities. Entities that recur across most competitor pages are ranked as must-haves; entities that appear on only a few pages are ranked as differentiation opportunities. If given a URL, the report also shows exactly which of those entities the user's own page is missing.
+
+This is a competitive, multi-page extension of single-page entity auditing: instead of asking "what entities are on this page," it asks "what entities does this whole topic's top-ranking set agree matter, and where does that leave one specific page."
+
+## Input
+
+- **A keyword**, e.g. `run entity-matrix on "project management software"` — OR
+- **A URL**, e.g. `run entity-matrix on https://example.com/your-page`
+
+No other input is required. This skill requires a connected **Semrush MCP** for SERP data — it does not fall back to generic web search if Semrush is unavailable (see Step 2).
+
+## Step 1: Resolve the keyword
+
+- If the input is a keyword, use it directly.
+- If the input is a URL, `web_fetch` the page first and infer its target keyword from the title tag, H1, and meta description — pick the phrase that most specifically describes what the page is about and would plausibly be typed into a search box. State the inferred keyword in the output header so the user can correct it if wrong. Treat this URL as **Your Page** for the rest of the workflow (see Step 8).
+
+## Step 2: Get the SERP
+
+Call the Semrush MCP's `keyword_research` toolkit, `phrase_organic` report:
+- `phrase` = the resolved keyword
+- `positions_type` = `organic`
+- `display_limit` = `10`
+- `database` = `us`, unless the user specifies a different country/region
+
+This returns the top 10 organically-ranking URLs and their positions — up to 10 competitor pages, plus Your Page in URL mode.
+
+If the Semrush MCP is not connected or the call errors, **stop and tell the user directly** that this skill requires Semrush for SERP data; do not substitute a different search method.
+
+If Semrush returns fewer than 10 organic results, proceed with what's available and state the actual count in the report header and in all tier-threshold calculations (see `references/priority-tier-rubric.md`).
+
+## Step 3: Fetch every page
+
+`web_fetch` each of the (up to 10) competitor URLs from Step 2, plus Your Page's URL if this is URL-input mode. If a fetch fails, note that URL as unreachable, exclude it from the matrix and from all frequency denominators, and continue with the rest — don't abort the whole run over one bad fetch.
+
+## Step 4: Extract entities per page
+
+For each successfully-fetched page, extract every named entity: organizations, products, people, technologies, competitors, and core concepts specific to the topic. Use `references/entity-type-taxonomy.md` to classify each entity's type — load it now if you haven't already.
+
+For each entity found on a page, record its on-page salience:
+
+- **Primary** — the page's main subject
+- **High** — a full section/heading or a paragraph of description devoted to it
+- **Medium** — mentioned with some description or context, not just named
+- **Low** — named once, in passing, with no elaboration
+
+## Step 5: Normalize entity names across pages
+
+Before building the matrix, collapse alias/brand/casing variants of the same real-world entity into one row. Load `references/entity-normalization-guide.md` now and apply its rules. Getting this right matters more here than in a single-page audit, because normalization errors distort the frequency counts that drive the whole priority ranking.
+
+## Step 6: Build the matrix
+
+Rows = the union of all normalized entities found across every successfully-fetched page. Columns = each competitor page (labeled by SERP position, #1-#10) plus a "Your Page" column if in URL-input mode. Cell value = the salience level from Step 4, or blank if the entity doesn't appear on that page.
+
+## Step 7: Classify priority tiers
+
+Load `references/priority-tier-rubric.md` now. For each entity row, compute the percentage of *competitor* pages (up to 10, plus Your Page in URL mode which is never counted toward frequency) that contain it, and assign it to Must-Have (>=70%), Recommended (40-69%), or Opportunity (10-39%). Break ties within a tier using average salience per the rubric's scoring table.
+
+## Step 8: Gap analysis (URL-input mode only)
+
+Cross-reference the matrix's "Your Page" column against the tier assignments:
+
+- **Missing, high priority** — Must-Have or Recommended entities absent from Your Page's column. These are the report's top action items.
+- **Already covered** — entities present in Your Page's column, regardless of tier.
+- **Unique to Your Page** — entities present in Your Page's column but on zero competitor pages. Call these out as an existing differentiation asset, not a gap.
+
+## Step 9: Write the Executive Summary and Recommendations
+
+Load `references/entity-stacking-and-authority.md` now. Use it to explain *why* the frequency counts matter (recognition, concentrated authority, corroboration) rather than just restating tier labels. Every recommendation must cite a specific entity, its page-count evidence, and (in URL mode) whether Your Page currently covers it.
+
+## Step 10: Entity relationship diagram (optional)
+
+If there are 5 or more entities with genuine relationships worth showing (e.g., competitor entities that compete with each other, technologies that integrate with the topic's core product), render a diagram: call `visualize:read_me` with the `diagram` module, then `visualize:show_widget`, with the topic's Primary Entity (or Your Page's primary entity, in URL mode) at the center. If the entity set is sparse or relationships are weak, skip the diagram — a table is sufficient and forcing a diagram onto a sparse page adds noise, not signal.
+
+## Output Format
+
+```markdown
+# Entity Matrix: [Keyword]
+**Mode:** Keyword-only / Your Page vs. competitors
+**Pages analyzed:** [N] of 10 (note any unreachable URLs excluded)
+**Your Page:** [URL] (if URL-input mode)
+
+## Executive Summary
+2-4 sentences: the competitive entity landscape for this keyword, the biggest gap (if URL mode), the biggest opportunity.
+
+## Entity x Page Matrix
+| Entity | Type | Pos 1 | Pos 2 | ... | Pos 10 | Your Page | Pages (of N) |
+|---|---|---|---|---|---|---|---|
+| ... | ... | Primary/High/Medium/Low or blank | ... | ... | ... | ... | count |
+
+## Prioritized Entity List
+### Must-Have (>=70% of pages)
+1. **[Entity]** — [count]/[N] pages, avg salience [level]. Your Page: [covered ([level]) / missing]. (URL mode only)
+...
+### Recommended (40-69%)
+...
+### Opportunity (10-39%)
+...
+
+## Gap Analysis (URL mode only)
+- **Missing, high priority:** ...
+- **Already covered:** ...
+- **Unique to Your Page:** ...
+
+## Entity Relationship Diagram (if warranted)
+[Diagram, or omit this section entirely if skipped per Step 10]
+
+## Recommendations (prioritized)
+1. Highest-leverage fix first, citing the specific entity and its evidence
+2. ...
+```
+
+## Quality Gate
+
+- Did you actually call Semrush for SERP data, not guess or use generic web search?
+- Did every fetch failure get excluded and disclosed, rather than silently skipped or silently causing the whole run to fail?
+- Is every entity's type consistent across every page it appears on (per the taxonomy's cross-page consistency rule)?
+- Did normalization actually run before tier classification — would two obvious aliases (e.g. "Trello" and "trello.com") ever end up as separate rows?
+- Does every entity in the Prioritized Entity List show its page-count evidence? Never present a ranked entity without it.
+- In URL mode, does every Must-Have/Recommended gap actually get named in the Gap Analysis section?
+
+## What to Ignore
+
+- **Generic filler entities** that would appear on nearly any page in any topic (e.g., "website," "content," "user") — these aren't meaningful signals, don't extract them.
+- **Navigation, footer, and sidebar entities** — sitewide, not page-specific; focus on body content.
+- **Speculative 0-occurrence entities.** Don't invent candidate entities that weren't actually found on a fetched page just to fill out the Opportunity tier — every row must trace back to real evidence (see `references/priority-tier-rubric.md`).
+
+## Bundled references
+
+Load from `references/` only when the step calls for them — don't preload all of them up front.
+
+- **`entity-type-taxonomy.md`** — entity classification system, used in Step 4 when extracting/classifying entities
+- **`entity-normalization-guide.md`** — rules for collapsing alias/brand variants, used in Step 5 before building the matrix
+- **`priority-tier-rubric.md`** — frequency thresholds and salience tie-breaking, used in Step 7 when classifying tiers
+- **`entity-stacking-and-authority.md`** — why frequency-based ranking is meaningful, used in Step 9 when writing the summary and recommendations
