@@ -1,10 +1,10 @@
 # Entity Normalization Guide
 
-entity-matrix loads this during SKILL.md Step 5, after extracting entities from all fetched pages and before building the matrix. Its job: make sure the same real-world entity always becomes exactly one row, regardless of how each page happens to phrase it.
+entity-matrix loads this during SKILL.md Step 6, after extracting entities from the SERP Page and all fetched competitor pages, and before building the matrix. Its job: make sure the same real-world entity always becomes exactly one row, regardless of how each source happens to phrase it.
 
 ## Why this matters here specifically
 
-Every other step in this skill operates on a single page at a time. Normalization is the one step that looks across *all* pages at once — get it wrong and the frequency counts that drive the whole priority ranking (Must-Have vs. Opportunity) are wrong too. A "Must-Have" entity mentioned on 8 pages can look like eight different "Recommended" entities at 1 page each if names aren't collapsed first.
+Every other step in this skill operates on a single source at a time (the SERP Page, or one competitor page). Normalization is the one step that looks across *all* sources at once — get it wrong and the frequency counts that drive the whole priority ranking (Must-Have vs. Opportunity) are wrong too. A "Must-Have" entity mentioned on 8 pages can look like eight different "Recommended" entities at 1 page each if names aren't collapsed first. The SERP Page is subject to exactly the same rules as any competitor page here — a Trello mention in a search snippet and a Trello mention in a competitor's article are the same entity, not two.
 
 ## Canonicalization rules
 

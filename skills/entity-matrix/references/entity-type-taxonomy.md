@@ -1,6 +1,6 @@
 # Entity Type Taxonomy
 
-entity-matrix loads this when extracting and classifying entities from each fetched page (SKILL.md Step 4). Use it to resolve ambiguous cases and to keep entity typing consistent across all fetched pages — up to 10 competitor pages, plus Your Page in URL mode — since consistent typing is what makes the matrix rows comparable.
+entity-matrix loads this when extracting and classifying entities from the SERP Page itself (SKILL.md Step 3) and from each fetched competitor page (SKILL.md Step 5). Use it to resolve ambiguous cases and to keep entity typing consistent across every source — the SERP Page, up to 10 competitor pages, and Your Page in URL mode — since consistent typing is what makes the matrix rows comparable.
 
 ## Primary entity types
 
@@ -27,7 +27,7 @@ This is intentionally a smaller set than a general-purpose entity audit uses (no
 
 ## Cross-page consistency
 
-Because entity-matrix compares the *same* entity across up to 10 competitor pages (plus Your Page in URL mode), keep the type assignment for a given entity **the same across every page it appears on**, even if one page emphasizes it differently than another. If page 3 discusses "Kanban board" as a general methodology and page 7 discusses it as a specific product feature, still record it as one Concept row — type drift across pages breaks the matrix.
+Because entity-matrix compares the *same* entity across the SERP Page, up to 10 competitor pages, and Your Page in URL mode, keep the type assignment for a given entity **the same across every source it appears in**, even if one source emphasizes it differently than another. If the SERP Page's snippet treats "Kanban board" as a general methodology and competitor page 7 discusses it as a specific product feature, still record it as one Concept row — type drift across sources breaks the matrix.
 
 ## Sub-entity detection
 

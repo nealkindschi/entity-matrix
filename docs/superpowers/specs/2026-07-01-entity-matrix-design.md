@@ -127,3 +127,15 @@ This grounds the "why" behind frequency-based prioritization: recurring entities
 ## Processing model
 
 Sequential, single-pass: the skill fetches and analyzes each page one at a time within the main conversation, building the matrix incrementally. No subagent/parallel orchestration — output stays fully visible to the user as it works, at the cost of being slower for the full 10-11 page set.
+
+## Addendum (post-implementation): the SERP Page as its own weighted matrix source
+
+The original ask included logging entities from the search results page itself, separately from clicking through to each ranking page — this was dropped during the workflow-step design above and added back in after initial implementation. The shipped skill now includes it as follows:
+
+- **New Step 3** ("Log entities from the SERP page itself"): before fetching any competitor page, call `web_search` with the resolved keyword and extract entities from the result titles/snippets — this is what a user sees on the results page before clicking anything.
+- **New matrix column**: "SERP Page" sits alongside the 10 competitor-position columns and (in URL mode) "Your Page."
+- **Weighting**: an entity present on the SERP Page counts as **2** toward its frequency (not 1), and the tier-band denominator becomes N' = N + 2 (competitor pages fetched, plus 2 for the SERP Page) rather than N. This is documented in full, with worked examples, in `priority-tier-rubric.md`'s "SERP Page weighting" section. The weighting is strong enough to move an entity a full tier — e.g. an entity on only 3/10 competitor pages plus the SERP Page (weighted count 5) lands in Recommended, where a purely-competitor-sourced 3/10 would be Opportunity.
+- **Rationale**: an entity Google itself surfaces directly on the results page (via a title or snippet) is a stronger relevance/recognition signal than any single competitor's independent editorial choice to include it — this ties into the Recognition signal already documented in `entity-stacking-and-authority.md`.
+- **Failure handling**: if `web_search` fails or returns no usable entities, the skill proceeds without the SERP Page (N' = N, no weighting bonus applied to any entity) rather than blocking the run.
+
+This required renumbering SKILL.md's steps from 10 to 11 total; all cross-references across SKILL.md and the four reference docs were updated and verified for consistency as part of this change.
