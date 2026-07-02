@@ -4,7 +4,7 @@ entity-matrix loads this during SKILL.md Step 7, after the entity × page matrix
 
 ## Tier thresholds
 
-Based on the number of *competitor* pages (out of up to 10 — excludes the "Your Page" column, which is never counted toward frequency) that contain the entity:
+Based on the number of *competitor* pages (up to 10, plus Your Page in URL mode which is never counted toward frequency) that contain the entity:
 
 | Tier | Frequency | Meaning |
 |---|---|---|
@@ -12,7 +12,15 @@ Based on the number of *competitor* pages (out of up to 10 — excludes the "You
 | **Recommended** | 40-69% (4-6 out of 10) | Common enough that its absence would be noticeable to a competitive reviewer |
 | **Opportunity** | 10-39% (1-3 out of 10) | Rare on the SERP — a differentiation angle, not yet table-stakes |
 
-If fewer than 10 pages were successfully fetched (see SKILL.md error handling), recompute the percentage thresholds against the actual number of pages analyzed, not a fixed denominator of 10. Example: if only 8 pages were fetched, Must-Have is ≥70% of 8 = ≥5.6, i.e. 6-8 pages.
+If fewer than 10 pages were successfully fetched (see SKILL.md error handling), recompute the percentage thresholds against the actual number of pages analyzed, not a fixed denominator of 10. Use this method so the three tiers always come out as non-overlapping, gap-free integer bands:
+
+1. Must-Have floor = ceiling(0.70 × N)
+2. Recommended floor = ceiling(0.40 × N)
+3. Recommended's ceiling is always (Must-Have floor − 1); Opportunity's ceiling is always (Recommended floor − 1); Opportunity's floor is always 1.
+
+**Example at N=8:** Must-Have floor = ceiling(5.6) = 6, so Must-Have is 6-8. Recommended floor = ceiling(3.2) = 4, so Recommended is 4-5 (since Must-Have starts at 6). Opportunity is 1-3.
+
+**Example at N=9 (odd N, the harder case):** Must-Have floor = ceiling(6.3) = 7, so Must-Have is 7-9. Recommended floor = ceiling(3.6) = 4, so Recommended is 4-6. Opportunity is 1-3.
 
 There is no tier for 0-occurrence entities — every row in the matrix came from at least one fetched page by construction, so a true "appears nowhere" entity can't be represented here. (Entities present only on "Your Page" and absent from every competitor are surfaced in the Gap Analysis section instead, as an existing strength — not as a matrix tier.)
 
