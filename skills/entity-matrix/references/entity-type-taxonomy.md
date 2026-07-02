@@ -1,6 +1,6 @@
 # Entity Type Taxonomy
 
-entity-matrix loads this when extracting and classifying entities from each fetched page (SKILL.md Step 4). Use it to resolve ambiguous cases and to keep entity typing consistent across all ~10 pages — consistent typing is what makes the matrix rows comparable.
+entity-matrix loads this when extracting and classifying entities from each fetched page (SKILL.md Step 4). Use it to resolve ambiguous cases and to keep entity typing consistent across all fetched pages — up to 10 competitor pages, plus Your Page in URL mode — since consistent typing is what makes the matrix rows comparable.
 
 ## Primary entity types
 
@@ -23,11 +23,11 @@ This is intentionally a smaller set than a general-purpose entity audit uses (no
 
 **3. Competitor vs. Organization.** Classify as **Competitor** only when the entity is a rival offering in the same category as the page's main subject (e.g., on a project-management-software page, Asana/Trello/Monday.com are Competitors). An organization that's merely referenced for corroboration (e.g., "Gartner named X a leader") is **Organization**, not Competitor.
 
-**4. When genuinely ambiguous, prefer the more specific type** over a vaguer one — Technology over Concept, Competitor over Organization, Product over Concept.
+**4. When rules 1-3 don't resolve it, prefer the more specific type** over a vaguer one — Technology over Concept, Competitor over Organization. This rule is a last resort: it never overrides rule 2's Product-vs-Concept guidance, which already has its own more specific test.
 
 ## Cross-page consistency
 
-Because entity-matrix compares the *same* entity across up to 11 pages, keep the type assignment for a given entity **the same across every page it appears on**, even if one page emphasizes it differently than another. If page 3 discusses "Kanban board" as a general methodology and page 7 discusses it as a specific product feature, still record it as one Concept row — type drift across pages breaks the matrix.
+Because entity-matrix compares the *same* entity across up to 10 competitor pages (plus Your Page in URL mode), keep the type assignment for a given entity **the same across every page it appears on**, even if one page emphasizes it differently than another. If page 3 discusses "Kanban board" as a general methodology and page 7 discusses it as a specific product feature, still record it as one Concept row — type drift across pages breaks the matrix.
 
 ## Sub-entity detection
 
